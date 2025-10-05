@@ -573,6 +573,11 @@ static intnat pool_sweep(struct caml_heap_state* local, pool** plist,
       block */
       if (Has_status_hd(hd, caml_global_heap_state.GARBAGE)) {
         CAMLassert(Whsize_hd(hd) <= wh);
+        if(Tag_hd(hd)==Cont_tag) 
+        {
+          printf("Unreachable continuation detected.\n");
+          caml_fatal_error("Unreachable continuation detected during sweeping");
+        }
         if (Tag_hd (hd) == Custom_tag) {
           void (*final_fun)(value) = Custom_ops_val(Val_hp(p))->finalize;
           if (final_fun != NULL) final_fun(Val_hp(p));

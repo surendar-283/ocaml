@@ -819,8 +819,9 @@ let call_cached_method obj tag cache pos args dbg =
 
 (* Allocation *)
 
-let make_alloc_generic set_fn dbg tag wordsize args =
-  if wordsize <= Config.max_young_wosize then
+let make_alloc_generic ?(major=false) set_fn dbg tag wordsize args =
+  (* Force major heap if flag is set or if size exceeds young generation limit *)
+  if (not major) && wordsize <= Config.max_young_wosize then
     Cop(Calloc, Cconst_natint(block_header tag wordsize, dbg) :: args, dbg)
   else begin
     let id = V.create_local "*alloc*" in
@@ -839,7 +840,15 @@ let make_alloc dbg tag args =
     Cop(Cextcall("caml_initialize", typ_void, [], false),
         [array_indexing log2_size_addr arr ofs dbg; newval], dbg)
   in
-  make_alloc_generic addr_array_init dbg tag (List.length args) args
+  (* Debug: print tag values *)
+  Printf.printf "make_alloc: tag=%d, Obj.cont_tag=%d\n%!" tag Obj.cont_tag;
+  
+  (* Force major heap allocation for continuation objects *)
+  let is_continuation = (tag = Obj.cont_tag) in
+  
+  Printf.printf "is_continuation=%b\n%!" is_continuation;
+  
+  make_alloc_generic ~major:is_continuation addr_array_init dbg tag (List.length args) args
 
 let make_float_alloc dbg tag args =
   make_alloc_generic float_array_set dbg tag

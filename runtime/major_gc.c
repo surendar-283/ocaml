@@ -39,6 +39,7 @@
 #include "caml/shared_heap.h"
 #include "caml/startup_aux.h"
 #include "caml/weak.h"
+#include "caml/cont_dll.h"
 
 /* Default speed setting for the major GC. */
 _Atomic uintnat caml_percent_free = Percent_free_def;
@@ -1959,6 +1960,15 @@ static void major_collection_slice(intnat howmuch,
         (void)caml_atomic_counter_decr(&num_domains_to_sweep);
       }
     }
+
+    if (domain_state->sweeping_done) {
+    /* Print lists before moving */
+    caml_cont_dll_print_lists();
+    /* Move marked continuations from TODO to LIVE list after sweep completes */
+    caml_cont_dll_move_marked_to_live();
+    /* Print lists after moving */
+    caml_cont_dll_print_lists();
+  }
 
     if (log_events) CAML_EV_END(EV_MAJOR_SWEEP);
   }

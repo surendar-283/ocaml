@@ -1089,6 +1089,19 @@ FUNCTION(caml_perform)
 CFI_STARTPROC
     /*  %rax: effect to perform
         %rbx: freshly allocated continuation */
+        
+    /* Track continuation in todo list - call from assembly */
+        ENTER_FUNCTION
+        pushq   %rax; CFI_ADJUST(8);  /* Save effect */
+        pushq   %rbx; CFI_ADJUST(8);  /* Save continuation */
+        movq    %rbx, C_ARG_1         /* arg1: continuation object */
+        SWITCH_OCAML_TO_C
+        C_call  (GCALL(caml_insert_continuation_todo))
+        SWITCH_C_TO_OCAML
+        popq    %rbx; CFI_ADJUST(-8); /* Restore continuation */
+        popq    %rax; CFI_ADJUST(-8); /* Restore effect */
+        LEAVE_FUNCTION
+        
         movq    Caml_state(current_stack), %rsi /* %rsi := old stack */
         leaq    1(%rsi), %rdi /* %rdi (last_fiber) := Val_ptr(old stack) */
         movq    %rdi, 0(%rbx) /* Initialise continuation */

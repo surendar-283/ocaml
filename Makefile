@@ -1203,6 +1203,7 @@ runtime_COMMON_C_SOURCES = \
   extern \
   fail \
   fiber \
+  continuation_sll \
   finalise \
   floats \
   gc_ctrl \

@@ -38,6 +38,7 @@
 #include "caml/globroots.h"
 #include "caml/startup.h"
 #include "caml/startup_aux.h"
+#include "caml/continuation_sll.h"
 
 /* Registers for the abstract machine:
         pc         the code pointer

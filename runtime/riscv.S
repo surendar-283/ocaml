@@ -997,19 +997,6 @@ END_FUNCTION(caml_callback3_asm)
 FUNCTION(caml_perform)
     /*  a0: effect to perform
         a1: freshly allocated continuation */
-        
-    /* Track continuation in todo list - call from assembly */
-        addi    sp, sp, -32
-        sd      a0, 0(sp)   /* Save a0 (effect) */
-        sd      a1, 8(sp)   /* Save a1 (continuation) */
-        sd      ra, 16(sp)  /* Save return address */
-        mv      a0, a1      /* arg 0: continuation object */
-        call    caml_insert_continuation_todo
-        ld      ra, 16(sp)  /* Restore return address */
-        ld      a1, 8(sp)   /* Restore a1 (continuation) */
-        ld      a0, 0(sp)   /* Restore a0 (effect) */
-        addi    sp, sp, 32
-        
         ld      a2, Caml_state(current_stack) /* a2 := old stack */
         addi    a3, a2, 1 /* a3 := Val_ptr(old stack) */
         sd      a3, 0(a1) /* Initialize continuation */

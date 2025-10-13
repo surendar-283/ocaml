@@ -1031,19 +1031,6 @@ FUNCTION(caml_perform)
         CFI_STARTPROC
     /*  x0: effect to perform
         x1: freshly allocated continuation */
-        
-    /* Track continuation in todo list - call from assembly */
-        stp     x0, x1, [sp, -16]!  /* Save x0, x1 */
-        CFI_ADJUST(16)
-        stp     x2, x3, [sp, -16]!  /* Save x2, x3 */
-        CFI_ADJUST(16)
-        mov     x0, x1              /* arg 0: continuation object */
-        bl      GCALL(caml_insert_continuation_todo)
-        ldp     x2, x3, [sp], 16    /* Restore x2, x3 */
-        CFI_ADJUST(-16)
-        ldp     x0, x1, [sp], 16    /* Restore x0, x1 */
-        CFI_ADJUST(-16)
-        
         ldr     x2, Caml_state(current_stack) /* x2 := old stack */
         add     x3, x2, 1 /* x3 := Val_ptr(old stack) */
         str     x3, [x1] /* Initialize continuation */

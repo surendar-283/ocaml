@@ -937,17 +937,6 @@ FUNCTION(G(caml_perform))
 CFI_STARTPROC
     /*  %r2: effect to perform
         %r3: freshly allocated continuation */
-        
-    /* Track continuation in todo list - call from assembly */
-        stmg    %r2, %r5, 16(%r15)  /* Save r2-r5 */
-        lay     %r15, -160(%r15)    /* Allocate stack frame */
-        CFI_ADJUST(160)
-        lgr     C_ARG_1, %r3        /* arg 1: continuation object */
-        brasl   %r14, G(caml_insert_continuation_todo)
-        lay     %r15, 160(%r15)     /* Deallocate stack frame */
-        CFI_ADJUST(-160)
-        lmg     %r2, %r5, 16(%r15)  /* Restore r2-r5 */
-        
         lg      %r4, Caml_state(current_stack) /* %r4 := old stack */
         lay     %r5, 1(%r4) /* %r5 (last_fiber) := Val_ptr(old stack) */
         stg     %r5, 0(%r3) /* Initialise continuation */

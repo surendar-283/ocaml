@@ -918,6 +918,10 @@ static void domain_create(uintnat initial_minor_heap_wsize,
   domain_state->dls_root = Val_unit;
   caml_register_generational_global_root(&domain_state->dls_root);
 
+  /* Initialize continuation tracking lists (not GC roots) */
+  domain_state->cont_todo_list = Val_long(0);
+  domain_state->cont_cleanup_list = Val_long(0);
+
   domain_state->stack_cache = caml_alloc_stack_cache();
   if(domain_state->stack_cache == NULL) {
     goto create_stack_cache_failure;

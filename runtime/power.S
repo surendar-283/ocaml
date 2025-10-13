@@ -932,24 +932,6 @@ ENDFUNCTION caml_callback3_asm
 FUNCTION caml_perform
   /* r3: effect to perform
      r4: freshly allocated continuation */
-     
-  /* Track continuation in todo list - call from assembly */
-        SWITCH_OCAML_TO_C
-        mflr    0
-        std     0, 16(SP)
-        stdu    SP, -96(SP)
-        std     3, 48(SP) /* Save r3 (effect) */
-        std     4, 56(SP) /* Save r4 (continuation) */
-        mr      3, 4      /* arg 0: continuation object */
-        SETUP_C_CALL 1
-        Far_call(caml_insert_continuation_todo)
-        ld      4, 56(SP) /* Restore r4 (continuation) */
-        ld      3, 48(SP) /* Restore r3 (effect) */
-        addi    SP, SP, 96
-        ld      0, 16(SP)
-        mtlr    0
-        SWITCH_C_TO_OCAML
-        
         ld      5, Caml_state(current_stack) /* r5 := old stack */
         addi    6, 5, 1  /* r6 := Val_ptr(old stack) */
         std     6, 0(4)  /* Initialize continuation */

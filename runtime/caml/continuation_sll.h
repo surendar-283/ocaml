@@ -1,11 +1,3 @@
-/**************************************************************************/
-/*                                                                        */
-/*                                 OCaml                                  */
-/*                                                                        */
-/*           Custom continuation tracking for effect handlers             */
-/*                                                                        */
-/**************************************************************************/
-
 #ifndef CAML_CONTINUATION_SLL_H
 #define CAML_CONTINUATION_SLL_H
 
@@ -21,6 +13,15 @@
 
 /* Insert continuation object into todo list - called from assembly */
 CAMLexport void caml_insert_continuation_todo(value cont_obj);
+
+/* Process todo list after mark phase - called from major GC */
+CAMLexport void caml_process_continuation_todo_after_mark(void);
+
+/* Print both continuation lists for debugging */
+CAMLexport void caml_print_continuation_lists(void);
+
+/* Cleanup leaked continuations - called from pending actions */
+CAMLexport void caml_cleanup_leaked_continuations(void);
 
 #endif /* CAML_INTERNALS */
 

@@ -274,6 +274,7 @@ caml_rewrite_exception_stack(struct stack_info *old_stack,
                              value** exn_ptr, struct stack_info *new_stack);
 #endif
 
+value caml_continuation_use_noexc (value cont);
 value caml_continuation_use (value cont);
 
 /* Replace the stack of a continuation that was previously removed

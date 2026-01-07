@@ -23,6 +23,7 @@
 #include "caml/addrmap.h"
 #include "caml/config.h"
 #include "caml/codefrag.h"
+#include "caml/continuation_sll.h"
 #include "caml/domain.h"
 #include "caml/runtime_events.h"
 #include "caml/fail.h"
@@ -1871,6 +1872,12 @@ static void stw_try_complete_gc_phase(
 
   Caml_global_barrier_if_final(participant_count) {
     if (is_complete_phase_sweep_and_mark_main()) {
+      /* Process continuation todo list after mark phase is complete */
+      // participant_count -> number of active domains
+      for (int i = 0; i < participant_count; i++) {
+        caml_process_continuation_todo_after_mark();
+      }
+      
       caml_gc_phase = Phase_mark_final;
     } else if (is_complete_phase_mark_final()) {
       caml_gc_phase = Phase_sweep_ephe;
@@ -1878,6 +1885,15 @@ static void stw_try_complete_gc_phase(
       for (int i = 0; i < participant_count; i++)
         participating[i]->ephe_info->must_sweep_ephe = 1;
     }
+  }
+  
+  /* After barrier completes and phase transition is done, cleanup leaked
+     continuations that were moved to cleanup list during todo processing.
+     This is safe here - we're outside the barrier and can execute OCaml
+     callbacks via discontinue. */
+  if (is_complete_phase_mark_final() || 
+      caml_gc_phase == Phase_mark_final) {
+    caml_cleanup_leaked_continuations();
   }
 
   CAML_EV_END(EV_MAJOR_GC_PHASE_CHANGE);

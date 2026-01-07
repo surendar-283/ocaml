@@ -26,7 +26,9 @@
 #endif
 #include "caml/alloc.h"
 #include "caml/callback.h"
+#include "caml/continuation_sll.h"
 #include "caml/fail.h"
+#include "caml/fiber.h"
 #include "caml/memory.h"
 #include "caml/misc.h"
 #include "caml/mlvalues.h"
@@ -362,6 +364,13 @@ caml_result caml_do_pending_actions_res(void)
   /* Call finalisers */
   result = caml_final_do_calls_res();
   if (caml_result_is_exception(result)) goto exception;
+
+  /* Cleanup leaked continuations from the cleanup list */
+  printf("[SIGNALS] About to call caml_cleanup_leaked_continuations\n");
+  fflush(stdout);
+  caml_cleanup_leaked_continuations();
+  printf("[SIGNALS] Returned from caml_cleanup_leaked_continuations\n");
+  fflush(stdout);
 
   /* Process external interrupts (e.g. preemptive systhread switching).
      By doing this last, we do not need to set the action pending flag

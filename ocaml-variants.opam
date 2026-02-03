@@ -36,28 +36,28 @@ depends: [
   "host-arch-s390x" {arch = "s390x" & post}
   # The Windows ports explicitly select the architecture (see below) this
   # facility is not yet available for other platforms.
-  "host-arch-x86_32" {os != "win32" & arch = "x86_32" & post}
-  ("host-arch-x86_64" {os != "win32" & arch = "x86_64" & post} |
-   ("host-arch-x86_32" {os != "win32" & arch = "x86_64" & post} & "ocaml-option-32bit" {os != "win32" & arch = "x86_64"}))
-  "host-arch-unknown" {os != "win32" & arch != "arm32" & arch != "arm64" & arch != "ppc64" & arch != "riscv64" & arch != "s390x" & arch != "x86_32" & arch != "x86_64" & post}
+  "host-arch-x86_32" {os != "windows" & arch = "x86_32" & post}
+  ("host-arch-x86_64" {os != "windows" & arch = "x86_64" & post} |
+   ("host-arch-x86_32" {os != "windows" & arch = "x86_64" & post} & "ocaml-option-32bit" {os != "windows" & arch = "x86_64"}))
+  "host-arch-unknown" {os != "windows" & arch != "arm32" & arch != "arm64" & arch != "ppc64" & arch != "riscv64" & arch != "s390x" & arch != "x86_32" & arch != "x86_64" & post}
 
   # Port selection (Windows)
   # amd64 mingw-w64 / MSVC
-  (("arch-x86_64" {os = "win32" & arch = "x86_64"} &
+  (("arch-x86_64" {os = "windows" & arch = "x86_64"} &
      (("system-mingw" & "mingw-w64-shims" {os-distribution = "cygwin" & build}) |
-      ("system-msvc" & "winpthreads" & "ocaml-option-no-compression" {os = "win32"}))) |
+      ("system-msvc" & "winpthreads" & "ocaml-option-no-compression" {os = "windows"}))) |
   # i686 mingw-w64 / MSVC
-   ("arch-x86_32" {os = "win32"} & "ocaml-option-bytecode-only" {os = "win32"} &
+   ("arch-x86_32" {os = "windows"} & "ocaml-option-bytecode-only" {os = "windows"} &
      (("system-mingw" & "mingw-w64-shims" {os-distribution = "cygwin" & build}) |
-      ("system-msvc" & "winpthreads" & "ocaml-option-no-compression" {os = "win32"}))) |
+      ("system-msvc" & "winpthreads" & "ocaml-option-no-compression" {os = "windows"}))) |
   # Non-Windows systems
-   "host-system-other" {os != "win32" & post})
+   "host-system-other" {os != "windows" & post})
 
   # All the 32-bit architectures are bytecode-only
   "ocaml-option-bytecode-only" {arch != "arm64" & arch != "x86_64" & arch != "s390x" & arch != "riscv64" & arch != "ppc64"}
 
   # Support Packages
-  "flexdll" {>= "0.42" & os = "win32"}
+  "flexdll" {>= "0.42" & os = "windows"}
 ]
 conflict-class: "ocaml-core-compiler"
 flags: compiler
@@ -75,7 +75,7 @@ build: [
     "--host=i686-w64-mingw32"   {os-distribution = "cygwin" & system-mingw:installed & arch-x86_32:installed}
     "--prefix=%{prefix}%"
     "--docdir=%{doc}%/ocaml"
-    "--with-flexdll=%{flexdll:share}%" {os = "win32" & flexdll:installed}
+    "--with-flexdll=%{flexdll:share}%" {os = "windows" & flexdll:installed}
     "--with-winpthreads-msvc=%{winpthreads:share}%" {system-msvc:installed}
     "-C"
     "--with-afl" {ocaml-option-afl:installed}

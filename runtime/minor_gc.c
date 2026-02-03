@@ -41,6 +41,7 @@
 #include "caml/signals.h"
 #include "caml/startup_aux.h"
 #include "caml/weak.h"
+#include "caml/cont_ll.h"
 
 struct generic_table CAML_TABLE_STRUCT(char);
 
@@ -273,13 +274,18 @@ static void oldify_one (void* st_v, value v, volatile value *p)
 
   if (tag == Cont_tag) {
     value stack_value = Field(v, 0);
-    CAMLassert(Wosize_hd(hd) == 2);
+    CAMLassert(Wosize_hd(hd) == 3);
     CAMLassert(infix_offset == 0);
-    result = alloc_shared(st->domain, 2, Cont_tag, Reserved_hd(hd));
+    result = alloc_shared(st->domain, 3, Cont_tag, Reserved_hd(hd));
     if( try_update_object_header(v, p, result, 0) ) {
       struct stack_info* stk = Ptr_val(stack_value);
       Field(result, 0) = stack_value;
       Field(result, 1) = Field(v, 1);
+      /* DO NOT promote Field(2) (next pointer) automatically!
+         This prevents recursive promotion of the entire linked list.
+         Clear it so the promoted continuation is not linked.
+         caml_cont_ll_process_minor_todo will rebuild the list structure. */
+      Field(result, 2) = Val_long(0);
       if (stk != NULL) {
         caml_scan_stack(&oldify_one, oldify_scanning_flags, st,
                         stk, 0);
@@ -665,6 +671,25 @@ caml_empty_minor_heap_promote(caml_domain_state* domain,
   oldify_mopup (&st, 0);
   CAML_EV_END(EV_MINOR_LOCAL_ROOTS_PROMOTE);
   CAML_EV_END(EV_MINOR_LOCAL_ROOTS);
+
+  /* Process minor continuation todo list after all normal promotions.
+     Now that Field(2) is not auto-promoted, we can distinguish:
+     1. Forwarded (header==0): reachable, add to major todo
+     2. Not forwarded: unreachable, promote and add to toclean */
+     caml_cont_ll_print_minor("before-process");
+  CAML_EV_BEGIN(EV_MINOR_CONT_PROCESS);
+  caml_cont_ll_process_minor_todo(&oldify_one, &st, domain);
+  /* Need to mopup any objects promoted by continuation processing */
+  oldify_mopup(&st, 0);
+  CAML_EV_END(EV_MINOR_CONT_PROCESS);
+  caml_cont_ll_print_minor("after-process");
+
+  /* Discontinue unreachable continuations immediately after minor GC */
+  if (Is_block(domain->cont_toclean_head)) {
+    caml_gc_log("Calling discontinue_toclean after minor GC");
+    caml_discontinue_toclean();
+  }
+
 
   domain->young_ptr = domain->young_end;
   /* Trigger a GC poll when half of the minor heap is filled. At that point, a

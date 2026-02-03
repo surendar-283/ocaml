@@ -122,6 +122,7 @@ typedef enum {
     EV_COMPACT_RELEASE,
     EV_EMPTY_MINOR,
     EV_MINOR_EPHE_CLEAN,
+    EV_MINOR_CONT_PROCESS,
 } ev_runtime_phase;
 
 typedef enum {

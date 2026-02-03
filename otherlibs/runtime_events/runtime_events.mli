@@ -367,6 +367,13 @@ Event spanning the time spent in the barrier at the end of a minor GC, waiting
 for all domains to finish their work.
 @since 5.0
 *)
+| EV_MINOR_CONT_PROCESS
+(**
+Event spanning the processing of minor heap continuations during a minor GC.
+This includes moving promoted continuations to the major todo list and
+promoting unreachable continuations to the toclean list.
+@since 5.4
+*)
 | EV_STW_API_BARRIER
 (**
 Event spanning the time spent waiting for all other domains to reach the
@@ -456,6 +463,12 @@ Event spanning a domain needing to empty its minor heap for a new allocation.
 This includes time spent trying to become stop-the-world leader.
 @since 5.4
 *)
+| EV_MINOR_EPHE_CLEAN
+(**
+Event spanning cleaning of ephemerons after minor GC.
+@since 5.4
+*)
+
 
 (** Lifecycle events for Runtime_events and domains. *)
 type lifecycle =

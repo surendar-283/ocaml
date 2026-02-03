@@ -77,6 +77,7 @@ type runtime_phase =
 | EV_MINOR_FINALIZERS_OLDIFY
 | EV_MINOR_GLOBAL_ROOTS
 | EV_MINOR_LEAVE_BARRIER
+| EV_MINOR_CONT_PROCESS
 | EV_STW_API_BARRIER
 | EV_STW_HANDLER
 | EV_STW_LEADER
@@ -93,6 +94,7 @@ type runtime_phase =
 | EV_COMPACT_FORWARD
 | EV_COMPACT_RELEASE
 | EV_EMPTY_MINOR
+| EV_MINOR_EPHE_CLEAN
 
 type lifecycle =
   EV_RING_START
@@ -202,6 +204,8 @@ let runtime_phase_name phase =
   | EV_COMPACT_FORWARD -> "compaction_forward"
   | EV_COMPACT_RELEASE -> "compaction_release"
   | EV_EMPTY_MINOR -> "empty_minor"
+  | EV_MINOR_CONT_PROCESS -> "minor_cont_process"
+  | EV_MINOR_EPHE_CLEAN -> "minor_ephe_clean"
 
 let lifecycle_name lifecycle =
   match lifecycle with

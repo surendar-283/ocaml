@@ -42,6 +42,7 @@ void caml_darken_cont(value);
 void caml_mark_root(value, value*);
 void caml_empty_mark_stack(void);
 void caml_finish_major_cycle(int force_compaction);
+void caml_empty_mark_stack (void);
 /* Reset any internal accounting the GC uses to set collection pacing.
  * For use at times when we have disturbed the usual pacing, for
  * example, after any synchronous major collection.
